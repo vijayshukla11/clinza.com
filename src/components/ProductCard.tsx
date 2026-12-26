@@ -19,6 +19,8 @@ interface ProductCardProps {
   idPrefix?: string;
 }
 
+import { isDualSizeProduct } from "../utils/variantUtils";
+
 export default function ProductCard({
   product,
   onProductClick,
@@ -32,6 +34,7 @@ export default function ProductCard({
   const [hovered, setHovered] = useState(false);
   const isInWishlist = wishlistIds.includes(product.id);
   const prefix = idPrefix ? `${idPrefix}-` : "";
+  const dualSize = isDualSizeProduct(product);
   
   const discountPercent = Math.round(
     ((product.originalPrice - product.price) / product.originalPrice) * 100
@@ -62,6 +65,7 @@ Please confirm availability. Link: ${itemUrl}`;
 
   const handleBuyNow = (e?: React.MouseEvent) => {
     e?.stopPropagation();
+    if (dualSize) { onProductClick(product); return; }
     const itemColor = (Array.isArray(product.colors) && product.colors[0]?.name) || "Default";
     const itemSize = (Array.isArray(product.sizes) && product.sizes[0]) || "M";
     onAddToCart(product, itemColor, itemSize);
@@ -139,6 +143,7 @@ Please confirm availability. Link: ${itemUrl}`;
             id={`${prefix}card-quickview-${product.id}`}
             onClick={(e) => {
               e.stopPropagation();
+              if (dualSize) { onProductClick(product); return; }
               onOpenQuickView(product);
             }}
             className="p-3 bg-white text-gray-950 hover:bg-[#F27D26] hover:text-black rounded-none transition-all duration-300 shadow-sm focus:outline-none cursor-pointer"
@@ -155,6 +160,7 @@ Please confirm availability. Link: ${itemUrl}`;
                 e.stopPropagation();
                 const itemColor = (Array.isArray(product.colors) && product.colors[0]?.name) || "Default";
                 const itemSize = (Array.isArray(product.sizes) && product.sizes[0]) || "M";
+                if (dualSize) { onProductClick(product); return; }
                 onAddToCart(product, itemColor, itemSize);
               }}
               className="p-3 bg-white text-gray-950 hover:bg-black hover:text-white rounded-none transition-all duration-300 shadow-sm focus:outline-none cursor-pointer"
@@ -246,7 +252,10 @@ Please confirm availability. Link: ${itemUrl}`;
 
         {/* BOTTOM ORDER WORKFLOW GATES */}
         <div className="mt-2 pt-2 border-t border-gray-100 flex flex-col gap-1.5">
-          {product.stockStatus !== "Out of Stock" ? (
+          {dualSize ? (
+            <button type="button" id={`${prefix}card-choose-combo-${product.id}`} onClick={(e) => { e.stopPropagation(); onProductClick(product); window.scrollTo({top: 0}); }}
+              className="w-full bg-black text-white rounded-lg h-9 text-xs font-bold uppercase tracking-wider hover:bg-zinc-800">Choose shirt &amp; pant sizes</button>
+          ) : product.stockStatus !== "Out of Stock" ? (
             <>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
@@ -263,6 +272,7 @@ Please confirm availability. Link: ${itemUrl}`;
                     e.stopPropagation();
                     const itemColor = (Array.isArray(product.colors) && product.colors[0]?.name) || "Default";
                     const itemSize = (Array.isArray(product.sizes) && product.sizes[0]) || "M";
+                    if (dualSize) { onProductClick(product); return; }
                     onAddToCart(product, itemColor, itemSize);
                   }}
                   className="bg-white hover:bg-zinc-900 border border-zinc-300 hover:border-zinc-900 text-zinc-900 hover:text-white font-sans text-[10px] sm:text-[11px] font-bold uppercase tracking-tight h-8 sm:h-8.5 px-1 sm:px-2 rounded-lg transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 text-center shadow-2xs active:scale-95 group/btn whitespace-nowrap overflow-hidden"

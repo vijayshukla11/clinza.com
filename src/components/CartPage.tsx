@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { formatProductSize } from "../utils/variantUtils";
 import React, { useState, useEffect } from "react";
 import { Trash2, ShoppingBag, ArrowRight, Tag, Percent, ArrowLeft, Gift, Sparkles, Check } from "lucide-react";
 import { CartItem, Product } from "../types";
@@ -244,7 +245,7 @@ export default function CartPage({
 
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] sm:text-xs font-bold text-gray-550 mb-3 uppercase tracking-wider font-mono">
                       <span>Color: <strong className="text-gray-800">{item.selectedColor}</strong></span>
-                      <span>Size: <strong className="text-gray-800">{item.selectedSize}</strong></span>
+                      <span>Size: <strong className="text-gray-800">{formatProductSize(item.selectedSize)}</strong></span>
                       {!item.isFreeItem && (
                         <span>Unit Price: ₹{item.product.price.toLocaleString("en-IN")}</span>
                       )}

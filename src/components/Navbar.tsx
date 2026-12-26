@@ -30,6 +30,7 @@ import {
   Mail
 } from "lucide-react";
 import { Product, CartItem } from "../types";
+import { isDualSizeProduct, formatProductSize } from "../utils/variantUtils";
 import { getSearchHistory, addSearchHistory, clearSearchHistory, getProducts, calculateComboPromotion, calculateCartTotals } from "../utils";
 import { CollectionsService, CollectionItem } from "../services/supabaseService";
 
@@ -992,7 +993,7 @@ export default function Navbar({
                             </button>
                           </div>
                           <p className="text-[11px] text-zinc-500 uppercase tracking-wider mt-0.5 font-mono">
-                            Size: {item.selectedSize} • Color: {item.selectedColor}
+                            Size: {formatProductSize(item.selectedSize)} • Color: {item.selectedColor}
                           </p>
                         </div>
 
@@ -1152,6 +1153,11 @@ export default function Navbar({
 
                         <button
                           onClick={() => {
+                            if (isDualSizeProduct(p)) {
+                              setWishlistDrawerOpen(false);
+                              setRoute(`product/${p.slug || p.id}`);
+                              return;
+                            }
                             addToCart?.(p, p.colors[0]?.name || "Default", p.sizes[0] || "M");
                             toggleWishlist?.(p);
                           }}

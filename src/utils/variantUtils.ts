@@ -188,3 +188,33 @@ export function findMatchingVariant(
     return matchColor && matchSize;
   });
 }
+
+// Paired sizes use the existing variant size key, e.g. "M / 32".
+export const parseComboSize = (size?: string) => {
+  const m = /^(M|L|XL|XXL)\s*\/\s*(30|32|34|36|38)$/.exec(size || "");
+  return m ? { shirt: m[1], waist: m[2] } : null;
+};
+
+export const isDualSizeProduct = (product: Product) =>
+  String(product.collection).toLowerCase() === "shirt-pant-combos" ||
+  (product.sizes || []).some(size => !!parseComboSize(size));
+
+export const comboSizeOptions = (product: Product) => {
+  const pairs = (product.sizes || []).map(parseComboSize).filter(Boolean);
+  return {
+    shirts: ["M", "L", "XL", "XXL"].filter(s => pairs.some(p => p?.shirt === s)),
+    waists: ["30", "32", "34", "36", "38"].filter(w => pairs.some(p => p?.waist === w)),
+  };
+};
+
+export const formatProductSize = (size: string) => {
+  const pair = parseComboSize(size);
+  return pair ? `Shirt ${pair.shirt} / Waist ${pair.waist} in` : size;
+};
+
+export const comboVariantStock = (product: Product, color: string, size: string) => {
+  if (!parseComboSize(size) || !(product.sizes || []).includes(size) || product.stockStatus === "Out of Stock") return 0;
+  const variant = findMatchingVariant(product, color, size);
+  return variant && variant.status !== "Out of Stock" && variant.status !== "Inactive"
+    ? Math.max(0, Number(variant.stockQuantity) || 0) : 0;
+};

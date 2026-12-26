@@ -38,7 +38,7 @@ import {
 } from "lucide-react";
 import { Product, ProductCollection, Review } from "../types";
 import { getProducts } from "../utils";
-import { findMatchingVariant } from "../utils/variantUtils";
+import { findMatchingVariant, isDualSizeProduct, comboSizeOptions, comboVariantStock, formatProductSize } from "../utils/variantUtils";
 import { updateProductSeoTags, resetSeoMetaTagsToDefault } from "../utils/seoUtils";
 import APlusContent from "./APlusContent";
 import ProductReviewSection from "./ProductReviewSection";
@@ -46,7 +46,7 @@ import ProductReviewSection from "./ProductReviewSection";
 interface ProductDetailProps {
   product: Product;
   onBackToCollection: () => void;
-  onAddToCart: (product: Product, color: string, size: string, quantity: number) => void;
+  onAddToCart: (product: Product, color: string, size: string, quantity: number) => void | boolean;
   onAddToWishlist: (product: Product) => void;
   wishlistIds: string[];
   setRoute: (route: string) => void;
@@ -89,9 +89,21 @@ export default function ProductDetail({
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
   // Variant selection state
-  const [selectedSize, setSelectedSize] = useState((Array.isArray(product.sizes) && product.sizes[0]) || "M");
+  const isDualSize = isDualSizeProduct(product);
+  const [singleSize, setSelectedSize] = useState((Array.isArray(product.sizes) && product.sizes[0]) || "M");
+  const [shirtSize, setShirtSize] = useState("");
+  const [pantWaist, setPantWaist] = useState("");
+  const selectedSize = isDualSize ? (shirtSize && pantWaist ? `${shirtSize} / ${pantWaist}` : "") : singleSize;
+  const pairOptions = comboSizeOptions(product);
   const [selectedColor, setSelectedColor] = useState((Array.isArray(product.colors) && product.colors[0]?.name) || "Default");
   const [quantity, setQuantity] = useState(1);
+  useEffect(() => {
+    setShirtSize("");
+    setPantWaist("");
+    setQuantity(1);
+    setSelectedSize(product.sizes?.[0] || "M");
+    setSelectedColor(product.colors?.[0]?.name || "Default");
+  }, [product.id]);
   const [showSizeModal, setShowSizeModal] = useState(false);
 
   // Accordion state
@@ -247,14 +259,27 @@ export default function ProductDetail({
 
   // Reactive Variant Lookup
   const currentVariant = useMemo(() => {
+    if (isDualSize && !selectedSize) return undefined;
     return findMatchingVariant(product, selectedColor, selectedSize);
-  }, [product, selectedColor, selectedSize]);
+  }, [product, selectedColor, selectedSize, isDualSize]);
 
   const activePrice = currentVariant?.price || product.price;
   const activeOriginalPrice = currentVariant?.originalPrice || product.originalPrice;
   const activeSku = currentVariant?.sku || product.sku;
   const activeBarcode = currentVariant?.barcode || product.barcode;
-  const activeStock = currentVariant?.stockQuantity !== undefined ? currentVariant.stockQuantity : (product.stockQuantity || 50);
+  const activeStock = isDualSize ? comboVariantStock(product, selectedColor, selectedSize) :
+    (currentVariant?.stockQuantity !== undefined ? currentVariant.stockQuantity : (product.stockQuantity || 50));
+  const canBuyCombo = !isDualSize || Boolean(selectedSize && activeStock >= quantity);
+  const comboMessage = !selectedSize ? "Select both sizes to continue." :
+    activeStock <= 0 ? "This size combination is not confirmed in stock. Ask us about availability." :
+    quantity > activeStock ? `Only ${activeStock} available for this size combination.` :
+    `${activeStock} available for this size combination.`;
+  const comboEnquiry = `https://wa.me/917208572688?text=${encodeURIComponent(
+    `Hello CLINZA Team, I am interested in ${product.name}.\nColour: ${selectedColor}\nShirt size: ${shirtSize || "Not selected"}\nPant waist: ${pantWaist ? pantWaist + " inches" : "Not selected"}\nPrice: INR ${product.price}\nPlease confirm availability.\n${window.location.origin}/product/${product.slug}`
+  )}`;
+  useEffect(() => {
+    if (isDualSize && activeStock > 0) setQuantity(q => Math.min(Math.max(1, q), activeStock));
+  }, [isDualSize, activeStock]);
 
   // Discount percentage calculation
   const discountPercent = useMemo(() => {
@@ -367,8 +392,9 @@ export default function ProductDetail({
 
   // Add to Bag with feedback
   const handleAddToCartClick = () => {
+    if (!canBuyCombo) return;
+    if (onAddToCart(product, selectedColor, selectedSize, quantity) === false) return;
     setIsAdding(true);
-    onAddToCart(product, selectedColor, selectedSize, quantity);
     setTimeout(() => {
       setIsAdding(false);
       setAddedToast(true);
@@ -378,7 +404,8 @@ export default function ProductDetail({
 
   // Buy Now direct redirect
   const handleBuyNowClick = () => {
-    onAddToCart(product, selectedColor, selectedSize, quantity);
+    if (!canBuyCombo) return;
+    if (onAddToCart(product, selectedColor, selectedSize, quantity) === false) return;
     setRoute("checkout");
   };
 
@@ -442,7 +469,7 @@ export default function ProductDetail({
       {addedToast && (
         <div className="fixed bottom-6 right-6 z-[120] bg-[#111111] text-white px-5 py-3.5 rounded-[12px] shadow-2xl flex items-center gap-3 text-xs font-semibold animate-slide-up border border-white/10">
           <Check className="h-4 w-4 text-emerald-400" />
-          <span>Added <strong>{product.name}</strong> ({selectedSize} / {selectedColor}) to your bag.</span>
+          <span>Added <strong>{product.name}</strong> ({formatProductSize(selectedSize)} / {selectedColor}) to your bag.</span>
           <button onClick={() => setRoute("cart")} className="ml-2 text-amber-400 underline font-bold uppercase hover:text-white transition-colors cursor-pointer text-[11px]">
             View Bag
           </button>
@@ -607,6 +634,7 @@ export default function ProductDetail({
               </h1>
 
               {/* RATING & REVIEWS SUMMARY */}
+              {isDualSize && !(product.reviews?.length) ? <span className="text-xs text-zinc-500">No reviews yet</span> :
               <div className="flex items-center gap-3 pt-1">
                 <div className="flex items-center text-amber-400">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -622,9 +650,9 @@ export default function ProductDetail({
                   {product.rating || 4.5}
                 </span>
                 <span className="text-xs text-zinc-400">
-                  ({product.reviews?.length || 12} Verified Reviews)
+                  ({isDualSize ? product.reviews?.length || 0 : product.reviews?.length || 12} Reviews)
                 </span>
-              </div>
+              </div>}
             </div>
 
             {/* PRICING & DISCOUNTS */}
@@ -645,7 +673,7 @@ export default function ProductDetail({
                 )}
               </div>
               <p className="text-[11px] text-zinc-500">
-                Inclusive of all taxes. Free doorstep express delivery across India.
+                {isDualSize ? "Shipping and final total shown at checkout." : "Inclusive of all taxes. Free doorstep express delivery across India."}
               </p>
             </div>
 
@@ -656,7 +684,9 @@ export default function ProductDetail({
 
             {/* STOCK AVAILABILITY BADGE */}
             <div className="flex items-center gap-2 text-xs font-medium">
-              {product.stockStatus === "Out of Stock" ? (
+              {isDualSize ? (
+                <div className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-[11px] text-zinc-700">Choose both sizes to check stock</div>
+              ) : product.stockStatus === "Out of Stock" ? (
                 <div className="flex items-center gap-2 text-red-600 bg-red-50 px-3 py-1.5 rounded-full border border-red-200 text-[11px]">
                   <span className="h-2 w-2 rounded-full bg-red-600" />
                   <span>Currently Out of Stock</span>
@@ -701,7 +731,31 @@ export default function ProductDetail({
             </div>
 
             {/* SIZE SELECTOR */}
-            <div className="space-y-2.5 pt-2">
+            {isDualSize ? (
+              <div className="space-y-4 pt-2" id="pdp-combo-sizes">
+                <div>
+                  <p className="mb-2 font-bold text-[#111111] uppercase tracking-wider text-xs">Shirt size {shirtSize && `- ${shirtSize}`}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {pairOptions.shirts.map(size => (
+                      <button type="button" key={size} id={`pdp-shirt-size-${size}`} aria-pressed={shirtSize === size}
+                        onClick={() => setShirtSize(size)}
+                        className={`h-11 min-w-12 rounded-lg border px-3 text-xs font-bold ${shirtSize === size ? "border-black bg-black text-white" : "border-zinc-200 bg-white text-zinc-800 hover:border-black"}`}>{size}</button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="mb-2 font-bold text-[#111111] uppercase tracking-wider text-xs">Pant waist (inches) {pantWaist && `- ${pantWaist}`}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {pairOptions.waists.map(waist => (
+                      <button type="button" key={waist} id={`pdp-pant-size-${waist}`} aria-pressed={pantWaist === waist}
+                        onClick={() => setPantWaist(waist)}
+                        className={`h-11 min-w-12 rounded-lg border px-3 text-xs font-bold ${pantWaist === waist ? "border-black bg-black text-white" : "border-zinc-200 bg-white text-zinc-800 hover:border-black"}`}>{waist}</button>
+                    ))}
+                  </div>
+                </div>
+                <p aria-live="polite" className="text-xs text-zinc-600">{comboMessage}</p>
+              </div>
+            ) : <div className="space-y-2.5 pt-2">
               <div className="flex justify-between items-center text-xs">
                 <span className="font-bold text-[#111111] uppercase tracking-wider font-mono text-[11px]">
                   Size: <span className="font-normal text-zinc-600 normal-case">{selectedSize}</span>
@@ -736,7 +790,7 @@ export default function ProductDetail({
                   );
                 })}
               </div>
-            </div>
+            </div>}
 
             {/* QUANTITY PICKER */}
             <div className="space-y-2 pt-2">
@@ -756,7 +810,7 @@ export default function ProductDetail({
                 </span>
                 <button
                   id="pdp-qty-plus"
-                  onClick={() => setQuantity((prev) => Math.min(product.stockQuantity || 10, prev + 1))}
+                  onClick={() => setQuantity((prev) => Math.min(isDualSize ? Math.max(1, activeStock) : (product.stockQuantity || 10), prev + 1))}
                   className="w-10 h-full flex items-center justify-center text-sm font-bold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer"
                 >
                   +
@@ -766,24 +820,25 @@ export default function ProductDetail({
 
             {/* PRIMARY BUTTONS */}
             <div className="space-y-3 pt-2">
-              {product.stockStatus !== "Out of Stock" ? (
+              {product.stockStatus !== "Out of Stock" || isDualSize ? (
                 <>
                   <button
                     ref={mainCtaRef}
                     id="pdp-add-to-cart-btn"
-                    disabled={isAdding}
+                    disabled={isAdding || !canBuyCombo}
                     onClick={handleAddToCartClick}
-                    className="w-full h-[54px] bg-[#111111] hover:bg-black text-white font-bold text-xs uppercase tracking-[0.2em] rounded-[10px] shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer"
+                    className="disabled:opacity-40 disabled:cursor-not-allowed w-full h-[54px] bg-[#111111] hover:bg-black text-white font-bold text-xs uppercase tracking-[0.2em] rounded-[10px] shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-3 cursor-pointer"
                   >
                     <ShoppingBag className="h-4.5 w-4.5" />
-                    <span>{isAdding ? "ADDING TO BAG..." : "ADD TO BAG"}</span>
+                    <span>{isAdding ? "ADDING TO BAG..." : isDualSize && !selectedSize ? "SELECT BOTH SIZES" : !canBuyCombo ? "SIZE NOT IN STOCK" : "ADD TO BAG"}</span>
                   </button>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       id="pdp-buy-now-btn"
+                      disabled={!canBuyCombo}
                       onClick={handleBuyNowClick}
-                      className="w-full h-[48px] bg-[#F4F4F2] hover:bg-[#EAEAE6] text-[#111111] font-bold text-xs uppercase tracking-[0.18em] rounded-[10px] transition-all cursor-pointer border border-zinc-200"
+                      className="disabled:opacity-40 disabled:cursor-not-allowed w-full h-[48px] bg-[#F4F4F2] hover:bg-[#EAEAE6] text-[#111111] font-bold text-xs uppercase tracking-[0.18em] rounded-[10px] transition-all cursor-pointer border border-zinc-200"
                     >
                       BUY NOW
                     </button>
@@ -822,6 +877,13 @@ export default function ProductDetail({
                 </button>
               )}
             </div>
+
+            {isDualSize && (
+              <a id="pdp-combo-whatsapp" href={comboEnquiry} target="_blank" rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold uppercase tracking-wider text-emerald-800 hover:bg-emerald-100">
+                <MessageSquare className="h-4 w-4" /> Confirm availability on WhatsApp
+              </a>
+            )}
 
             {/* DELIVERY & PINCODE SERVICEABILITY CHECKER */}
             <div className="bg-[#F8F8F6] p-4.5 rounded-[12px] border border-zinc-200/80 space-y-3.5 text-xs text-zinc-700">
@@ -887,11 +949,11 @@ export default function ProductDetail({
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-[10px] bg-white border border-zinc-200 text-[11px] font-medium text-zinc-800">
                 <Sparkles className="h-4 w-4 text-zinc-600 shrink-0" />
-                <span>Pure Organic Fibers</span>
+                <span>{isDualSize ? "Choose your preferred fit" : "Pure Organic Fibers"}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-[10px] bg-white border border-zinc-200 text-[11px] font-medium text-zinc-800">
                 <Package className="h-4 w-4 text-zinc-600 shrink-0" />
-                <span>24hr Express Dispatch</span>
+                <span>{isDualSize ? "Confirm dispatch availability" : "24hr Express Dispatch"}</span>
               </div>
               <div className="flex items-center gap-2.5 p-3 rounded-[10px] bg-white border border-zinc-200 text-[11px] font-medium text-zinc-800">
                 <RefreshCw className="h-4 w-4 text-zinc-600 shrink-0" />
@@ -1038,7 +1100,7 @@ export default function ProductDetail({
         )}
 
         {/* FREQUENTLY BOUGHT TOGETHER / COMPLETE THE LOOK BUNDLE */}
-        {relatedProducts.length > 0 && (
+        {!isDualSize && relatedProducts.length > 0 && !isDualSizeProduct(relatedProducts[0]) && (
           <div className="pt-10 border-t border-zinc-200 text-left space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -1379,7 +1441,12 @@ export default function ProductDetail({
 
           <div className="flex items-center gap-2 sm:gap-4 flex-1 justify-end">
             {/* Quick Size Select */}
-            <div className="flex items-center gap-1">
+            {isDualSize ? (
+              <button type="button" onClick={() => document.getElementById("pdp-combo-sizes")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+                className="text-xs font-bold bg-zinc-100 border border-zinc-300 rounded-md px-2 py-2 text-black">
+                {selectedSize ? formatProductSize(selectedSize) : "Choose sizes"}
+              </button>
+            ) : <div className="flex items-center gap-1">
               <span className="hidden md:inline text-[10px] font-mono uppercase text-zinc-400 font-bold">Size:</span>
               <select
                 value={selectedSize}
@@ -1390,20 +1457,21 @@ export default function ProductDetail({
                   <option key={sz} value={sz}>{sz}</option>
                 ))}
               </select>
-            </div>
+            </div>}
 
             <button
               onClick={handleAddToCartClick}
-              disabled={isAdding}
-              className="px-5 sm:px-8 h-11 bg-black text-white text-xs font-bold uppercase tracking-wider rounded-[8px] hover:bg-zinc-800 transition-colors shadow-xs flex items-center gap-2 cursor-pointer shrink-0"
+              disabled={isAdding || !canBuyCombo}
+              className="disabled:opacity-40 disabled:cursor-not-allowed px-5 sm:px-8 h-11 bg-black text-white text-xs font-bold uppercase tracking-wider rounded-[8px] hover:bg-zinc-800 transition-colors shadow-xs flex items-center gap-2 cursor-pointer shrink-0"
             >
               <ShoppingBag className="h-4 w-4" />
-              <span>{isAdding ? "ADDING..." : "ADD TO BAG"}</span>
+              <span>{isAdding ? "ADDING..." : !canBuyCombo ? "CHECK SIZE" : "ADD TO BAG"}</span>
             </button>
 
             <button
+              disabled={!canBuyCombo}
               onClick={handleBuyNowClick}
-              className="hidden sm:flex px-6 h-11 bg-[#F4F4F2] hover:bg-[#EAEAE6] text-black text-xs font-bold uppercase tracking-wider rounded-[8px] transition-colors cursor-pointer border border-zinc-200 shrink-0 items-center justify-center"
+              className="disabled:opacity-40 disabled:cursor-not-allowed hidden sm:flex px-6 h-11 bg-[#F4F4F2] hover:bg-[#EAEAE6] text-black text-xs font-bold uppercase tracking-wider rounded-[8px] transition-colors cursor-pointer border border-zinc-200 shrink-0 items-center justify-center"
             >
               BUY NOW
             </button>

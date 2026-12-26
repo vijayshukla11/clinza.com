@@ -2406,7 +2406,7 @@ export function mapDbProduct(row: any): Product {
 
     let variants = Array.isArray(row.variants) ? row.variants : [];
     if (variants.length === 0 && (baseColors.length > 0 || baseSizes.length > 0)) {
-      variants = generateVariantsForProduct(baseColors, baseSizes, baseSku, basePrice, baseOriginalPrice, baseImages);
+      variants = generateVariantsForProduct(baseColors, baseSizes, baseSku, basePrice, baseOriginalPrice, baseImages, String(row.collection) === "shirt-pant-combos" || baseSizes.some((s: string) => /^(M|L|XL|XXL)\s*\/\s*(30|32|34|36|38)$/.test(s)) ? 0 : undefined);
     }
 
     const calculatedStock = variants.length > 0

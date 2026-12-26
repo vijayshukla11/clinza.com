@@ -6,6 +6,7 @@
 import React, { useState } from "react";
 import { ArrowLeft, CheckCircle2, ShieldCheck, Mail, MapPin, Phone, User, Landmark, HelpCircle } from "lucide-react";
 import { Order, CartItem } from "../types";
+import { isDualSizeProduct, comboVariantStock, formatProductSize } from "../utils/variantUtils";
 import { createOrder, calculateCartTotals, getProducts, isComboProduct } from "../utils";
 
 interface CheckoutPageProps {
@@ -105,7 +106,7 @@ export default function CheckoutPage({
     const outOfStockItems: string[] = [];
     for (const item of cart) {
       const liveProduct = currentProducts.find(p => p.id === item.product.id) || item.product;
-      const availableQty = liveProduct.stockQuantity !== undefined
+      const availableQty = isDualSizeProduct(liveProduct) ? comboVariantStock(liveProduct, item.selectedColor, item.selectedSize) : liveProduct.stockQuantity !== undefined
         ? liveProduct.stockQuantity
         : (liveProduct.stockStatus === "Out of Stock" ? 0 : 120);
 
@@ -376,7 +377,7 @@ export default function CheckoutPage({
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-zinc-400 font-mono tracking-wider mt-0.5">SIZE {item.selectedSize} • QTY {item.quantity}</p>
+                      <p className="text-[10px] text-zinc-400 font-mono tracking-wider mt-0.5">SIZE {formatProductSize(item.selectedSize)} • QTY {item.quantity}</p>
                     </div>
                     <span className="text-xs font-bold font-serif">
                       {item.isFreeItem ? (

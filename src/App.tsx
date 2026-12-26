@@ -43,6 +43,7 @@ import LookbookSection from "./components/LookbookSection";
 import SummerEssentialsSection from "./components/SummerEssentialsSection";
 import ProductCard from "./components/ProductCard";
 import ProductDetail from "./components/ProductDetail";
+import { isDualSizeProduct, comboVariantStock, findMatchingVariant } from "./utils/variantUtils";
 import CartPage from "./components/CartPage";
 import CheckoutPage from "./components/CheckoutPage";
 import TrackOrderPage from "./components/TrackOrderPage";
@@ -288,6 +289,15 @@ function AppContent() {
   };
 
   const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
+    const currentPair = isDualSizeProduct(product) ? findMatchingVariant(product, color, size) : undefined;
+    if (isDualSizeProduct(product)) {
+      const alreadyInCart = cart.filter(item => item.product.id === product.id && item.selectedColor === color && item.selectedSize === size).reduce((n,item) => n + item.quantity, 0);
+      if (!currentPair || alreadyInCart + quantity > comboVariantStock(product, color, size)) {
+        window.alert("Please select a shirt and pant size combination with enough available stock.");
+        navigate(`/product/${product.slug || product.id}`);
+        return false;
+      }
+    }
     const existingIdx = cart.findIndex(
       (item) =>
         item.product.id === product.id &&
@@ -300,7 +310,7 @@ function AppContent() {
       copy[existingIdx].quantity += quantity;
       updateCart(copy);
     } else {
-      updateCart([...cart, { product, selectedColor: color, selectedSize: size, quantity }]);
+      updateCart([...cart, { product, selectedColor: color, selectedSize: size, quantity, ...(currentPair ? { variantId: currentPair.id, variantSku: currentPair.sku } : {}) }]);
     }
 
     // Call centralized analytics tracking engines
@@ -315,6 +325,7 @@ function AppContent() {
     
     // Smoothly pop open Mini Cart Drawer
     window.dispatchEvent(new CustomEvent("open_cart_drawer"));
+    return true;
   };
 
   const addFreeItemToCart = (product: Product, color: string, size: string) => {
@@ -376,6 +387,9 @@ function AppContent() {
 
   const updateCartQty = (itemIndex: number, quantity: number) => {
     const copy = [...cart];
+    const item = copy[itemIndex];
+    if (!item) return;
+    if (isDualSizeProduct(item.product) && quantity > comboVariantStock(item.product, item.selectedColor, item.selectedSize)) return;
     copy[itemIndex].quantity = quantity;
     updateCart(copy);
   };
@@ -1280,7 +1294,11 @@ function AppContent() {
                 <button
                   id="qv-add-cart-btn"
                   onClick={() => {
-                    addToCart(quickViewProduct, quickViewProduct.colors[0]?.name || "Default", quickViewProduct.sizes[0] || "M");
+                    if (isDualSizeProduct(quickViewProduct)) {
+                      navigate(`/product/${quickViewProduct.slug || quickViewProduct.id}`);
+                    } else {
+                      addToCart(quickViewProduct, quickViewProduct.colors[0]?.name || "Default", quickViewProduct.sizes[0] || "M");
+                    }
                     setQuickViewProduct(null);
                   }}
                   className="w-full bg-white hover:bg-gray-50 border border-black text-black font-sans text-[10px] font-black uppercase tracking-widest py-3.5 rounded-none transition-all cursor-pointer text-center block"

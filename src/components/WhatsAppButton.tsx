@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from "react";
 import { MessageSquareCode, MessageCircle } from "lucide-react";
 import { Product } from "../types";
+import { isDualSizeProduct, formatProductSize } from "../utils/variantUtils";
 
 interface WhatsAppButtonProps {
   currentProduct: Product | null;
@@ -34,7 +35,7 @@ export default function WhatsAppButton({
   // Format message lines safely
   const prodName = currentProduct ? currentProduct.name : "Clinza Collection";
   const prodColor = selectedColor || (currentProduct?.colors?.[0]?.name) || "Any";
-  const prodSize = selectedSize || (currentProduct?.sizes?.[0]) || "Any";
+  const prodSize = selectedSize ? formatProductSize(selectedSize) : currentProduct && isDualSizeProduct(currentProduct) ? "Shirt and pant sizes to be confirmed" : (currentProduct?.sizes?.[0]) || "Any";
 
   const message = `Hello CLINZA Team,
 

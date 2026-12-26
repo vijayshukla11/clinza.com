@@ -5,6 +5,7 @@
 
 import { Product, ProductCollection, BlogPost, Order, CartItem, HomepageConfig, HomepageSectionConfig, ThemeConfig, ThemeSlide, CollectionMaster, Category } from "./types";
 import { INITIAL_PRODUCTS, INITIAL_BLOGS } from "./data";
+import { isDualSizeProduct, findMatchingVariant, comboVariantStock } from "./utils/variantUtils";
 import { 
   auth,
   syncProductsFromCloud, 
@@ -730,7 +731,7 @@ export function createOrder(order: Omit<Order, "id" | "status" | "trackingHistor
   // Deduct stock for each ordered item
   if (order.items && Array.isArray(order.items)) {
     for (const item of order.items) {
-      deductProductStock(item.productId, item.quantity);
+      deductProductStock(item.productId, item.quantity, item.color, item.size);
     }
   }
   
@@ -1360,11 +1361,26 @@ export function calculateCartTotals(cart: CartItem[], appliedCoupon: string | nu
   };
 }
 
-export function deductProductStock(productId: string, qtyToDeduct: number) {
+export function deductProductStock(productId: string, qtyToDeduct: number, color?: string, size?: string) {
   const current = getProducts();
   const index = current.findIndex(p => p.id === productId);
   if (index !== -1) {
     const product = current[index];
+    if (isDualSizeProduct(product)) {
+      const match = color && size ? findMatchingVariant(product, color, size) : undefined;
+      if (!match || !color || !size || comboVariantStock(product, color, size) < qtyToDeduct) return;
+      const variants = (product.variants || []).map(v => {
+        if (v.id !== match.id) return v;
+        const stockQuantity = Math.max(0, v.stockQuantity - qtyToDeduct);
+        return { ...v, stockQuantity, status: stockQuantity <= 0 ? "Out of Stock" as const : stockQuantity <= 5 ? "Low Stock" as const : "In Stock" as const };
+      });
+      const stockQuantity = variants.reduce((n, v) => n + v.stockQuantity, 0);
+      const updated: Product = { ...product, variants, stockQuantity, stockStatus: stockQuantity <= 0 ? "Out of Stock" : stockQuantity <= 5 ? "Low Stock" : "In Stock" };
+      current[index] = updated;
+      saveProducts(current);
+      saveProductToCloud(updated).catch(err => console.error("Cloud combo stock deduction failed:", err));
+      return;
+    }
     const currentQty = (product as any).stockQuantity !== undefined
       ? (product as any).stockQuantity
       : (product.stockStatus === "Out of Stock" ? 0 : 120);
