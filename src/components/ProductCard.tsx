@@ -19,7 +19,18 @@ interface ProductCardProps {
   idPrefix?: string;
 }
 
-import { isDualSizeProduct } from "../utils/variantUtils";
+import { comboSizeOptions, isDualSizeProduct } from "../utils/variantUtils";
+export function outfitColors(product: Product) {
+  const shirt = product.specifications?.find((spec) => /shirt.*colou?r/i.test(spec.label))?.value;
+  const pant = product.specifications?.find((spec) => /(?:pant|trouser|jean).*colou?r/i.test(spec.label))?.value;
+  const pair = product.colors?.[0]?.name?.split(/\s*(?:\/|\||\+|&)\s{0,}/).filter(Boolean);
+  const name = product.name.replace(/^shirt\s*&\s*pant\s*combo\s*\d+\s*[-–:]\s{0,}/i, "");
+  return {
+    shirt: shirt || (pair?.length === 2 ? pair[0] : "") || "",
+    pant: pant || (pair?.length === 2 ? pair[1] : "") || "",
+    label: product.colors?.map((c) => c.name).join(", ") || name,
+  };
+}
 
 export default function ProductCard({
   product,
@@ -78,6 +89,59 @@ Please confirm availability. Link: ${itemUrl}`;
   );
 
   const mainImageAlt = (Array.isArray(product.images) && product.images[0] && product.imageAltTexts?.[product.images[0]]) || product.name || "Product";
+
+  if (dualSize) {
+    const pair = outfitColors(product);
+    const sizeOptions = comboSizeOptions(product);
+    const hasStock = product.stockStatus !== "Out of Stock" && (product.stockQuantity ?? 0) > 0;
+    const offerPrice = product.price - Math.round(product.price * 0.1);
+    const goToProduct = () => {
+      onProductClick(product);
+      window.scrollTo({ top: 0 });
+    };
+    const lookNumber = product.sku?.match(/(?:OUT-)(\d+)/i)?.[1];
+
+    return (
+      <article id={`${prefix}prod-card-${product.id}`} className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#e5e0d7] bg-white text-left shadow-sm transition-shadow hover:shadow-lg">
+        <div className="relative aspect-[3/4] overflow-hidden bg-[#eee8de]">
+          <button type="button" onClick={goToProduct} aria-label={`View ${product.name}`} className="absolute inset-0 h-full w-full cursor-pointer">
+            <img src={product.images?.[0] || ""} alt={mainImageAlt} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
+          </button>
+          <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-[#772c32] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white sm:left-3 sm:top-3 sm:text-xs">10% OFF*</span>
+          <button type="button" aria-label={isInWishlist ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={isInWishlist} onClick={() => onAddToWishlist(product)}
+            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm transition hover:bg-[#f3e7e4] sm:right-3 sm:top-3 sm:h-10 sm:w-10">
+            <Heart className={`h-4 w-4 ${isInWishlist ? "fill-[#772c32] text-[#772c32]" : "text-[#332522]"}`} />
+          </button>
+          {!hasStock && <span className="pointer-events-none absolute bottom-2 left-2 right-2 rounded-md bg-white/95 px-2 py-1.5 text-center text-[10px] font-semibold leading-tight text-[#772c32] sm:text-xs">Availability on request</span>}
+        </div>
+        <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+          <div>
+            <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#907765] sm:text-[10px]">{lookNumber ? `LOOK ${lookNumber}` : "THE OUTFIT EDIT"} · Shirt + pant</p>
+            <button id={`${prefix}card-name-btn-${product.id}`} type="button" onClick={goToProduct} className="block min-h-[2.6em] text-left font-serif text-[15px] font-semibold leading-snug text-[#2d1c18] hover:text-[#772c32] sm:text-lg">
+              {pair.shirt && pair.pant ? `${pair.shirt} & ${pair.pant}` : pair.label}
+            </button>
+          </div>
+          <div className="space-y-1 rounded-md bg-[#f8f5ef] px-2.5 py-2 text-[11px] leading-snug text-[#473933] sm:text-xs">
+            {pair.shirt && pair.pant ? <>
+              <div><span className="font-semibold text-stone-600">Shirt:</span> {pair.shirt}</div>
+              <div><span className="font-semibold text-stone-600">Pant:</span> {pair.pant}</div>
+            </> : <div><span className="font-semibold text-stone-600">Colour:</span> {pair.label}</div>}
+            {sizeOptions.shirts.length > 0 && <div><span className="font-semibold text-stone-600">Shirt size:</span> {sizeOptions.shirts.join(", ")}</div>}
+            {sizeOptions.waists.length > 0 && <div><span className="font-semibold text-stone-600">Waist:</span> {sizeOptions.waists.join(", ")} in</div>}
+          </div>
+          <div className="mt-auto">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="text-base font-bold text-[#30221e] sm:text-xl">₹{offerPrice.toLocaleString("en-IN")}</span>
+              <span className="text-[11px] text-stone-500 line-through sm:text-sm">₹{product.price.toLocaleString("en-IN")}</span>
+            </div>
+            <p className="mb-2.5 text-[10px] leading-tight text-[#772c32] sm:text-xs">*Single-combo offer at checkout</p>
+            <button id={`${prefix}card-choose-combo-${product.id}`} type="button" onClick={goToProduct}
+              className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-md bg-[#772c32] px-2 py-2.5 text-center text-[11px] font-semibold leading-tight text-white transition-colors hover:bg-[#4f2023] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#772c32] sm:text-sm">{hasStock ? "Grab it · Choose sizes" : "Choose sizes · Check stock"}</button>
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <div

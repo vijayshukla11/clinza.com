@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from "react";
+import OfferLeadsPanel from "./OfferLeadsPanel";
 import { Mail, Calendar, Trash2, UserPlus, Download, RefreshCw, Send, Edit } from "lucide-react";
 import { getNewsletterSubscribersFromCloud, saveNewsletterSubscriberToCloud, supabase } from "../../supabase";
 import { getNewsletterEmails, addNewsletterEmail } from "../../utils";
@@ -163,6 +164,7 @@ export default function NewsletterTab() {
 
   return (
     <div id="newsletter-subs-viewport" className="space-y-6 text-left animate-fade-in text-xs font-sans">
+      <OfferLeadsPanel />
       <div>
         <h3 className="text-sm font-black uppercase tracking-wider text-zinc-500 font-mono">Newsletter Subscribers</h3>
         <p className="text-[11px] text-zinc-400 font-sans">Manage guest lists, marketing campaign audiences, and email subscriptions</p>

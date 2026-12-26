@@ -272,8 +272,8 @@ export default function ProductDetail({
   const canBuyCombo = !isDualSize || Boolean(selectedSize && activeStock >= quantity);
   const comboMessage = !selectedSize ? "Select both sizes to continue." :
     activeStock <= 0 ? "This size combination is not confirmed in stock. Ask us about availability." :
-    quantity > activeStock ? `Only ${activeStock} available for this size combination.` :
-    `${activeStock} available for this size combination.`;
+    quantity > activeStock ? `Only ${activeStock} sets available across sizes.` :
+    `${activeStock} sets available across size combinations. Your selected sizes will be recorded.`;
   const comboEnquiry = `https://wa.me/917208572688?text=${encodeURIComponent(
     `Hello CLINZA Team, I am interested in ${product.name}.\nColour: ${selectedColor}\nShirt size: ${shirtSize || "Not selected"}\nPant waist: ${pantWaist ? pantWaist + " inches" : "Not selected"}\nPrice: INR ${product.price}\nPlease confirm availability.\n${window.location.origin}/product/${product.slug}`
   )}`;
@@ -673,7 +673,7 @@ export default function ProductDetail({
                 )}
               </div>
               <p className="text-[11px] text-zinc-500">
-                {isDualSize ? "Shipping and final total shown at checkout." : "Inclusive of all taxes. Free doorstep express delivery across India."}
+                {isDualSize ? "Single-combo offer: 10% off automatically at checkout. Other combo offers may apply." : "Inclusive of all taxes. Free doorstep express delivery across India."}
               </p>
             </div>
 

@@ -2409,7 +2409,7 @@ export function mapDbProduct(row: any): Product {
       variants = generateVariantsForProduct(baseColors, baseSizes, baseSku, basePrice, baseOriginalPrice, baseImages, String(row.collection) === "shirt-pant-combos" || baseSizes.some((s: string) => /^(M|L|XL|XXL)\s*\/\s*(30|32|34|36|38)$/.test(s)) ? 0 : undefined);
     }
 
-    const calculatedStock = variants.length > 0
+    const calculatedStock = String(row.collection) === "shirt-pant-combos" ? Number(row.stock_quantity ?? 0) : variants.length > 0
       ? variants.reduce((sum: number, v: any) => sum + Number(v?.stockQuantity || 0), 0)
       : Number(row.stock_quantity ?? row.stockQuantity ?? 50);
 

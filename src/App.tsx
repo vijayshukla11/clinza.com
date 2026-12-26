@@ -43,8 +43,9 @@ import LookbookSection from "./components/LookbookSection";
 import SummerEssentialsSection from "./components/SummerEssentialsSection";
 import ProductCard from "./components/ProductCard";
 import ProductDetail from "./components/ProductDetail";
-import { isDualSizeProduct, comboVariantStock, findMatchingVariant } from "./utils/variantUtils";
+import { isDualSizeProduct, comboVariantStock, findMatchingVariant, isPooledCombo } from "./utils/variantUtils";
 import CartPage from "./components/CartPage";
+import OfferSignup from "./components/OfferSignup";
 import CheckoutPage from "./components/CheckoutPage";
 import TrackOrderPage from "./components/TrackOrderPage";
 import BlogSystem from "./components/BlogSystem";
@@ -291,7 +292,7 @@ function AppContent() {
   const addToCart = (product: Product, color: string, size: string, quantity = 1) => {
     const currentPair = isDualSizeProduct(product) ? findMatchingVariant(product, color, size) : undefined;
     if (isDualSizeProduct(product)) {
-      const alreadyInCart = cart.filter(item => item.product.id === product.id && item.selectedColor === color && item.selectedSize === size).reduce((n,item) => n + item.quantity, 0);
+      const alreadyInCart = cart.filter(item => item.product.id === product.id && (isPooledCombo(product) || (item.selectedColor === color && item.selectedSize === size))).reduce((n,item) => n + item.quantity, 0);
       if (!currentPair || alreadyInCart + quantity > comboVariantStock(product, color, size)) {
         window.alert("Please select a shirt and pant size combination with enough available stock.");
         navigate(`/product/${product.slug || product.id}`);
@@ -389,7 +390,10 @@ function AppContent() {
     const copy = [...cart];
     const item = copy[itemIndex];
     if (!item) return;
-    if (isDualSizeProduct(item.product) && quantity > comboVariantStock(item.product, item.selectedColor, item.selectedSize)) return;
+    if (isDualSizeProduct(item.product)) {
+      const otherQty = copy.filter((x,i)=>i!==itemIndex && x.product.id===item.product.id && (isPooledCombo(item.product) || (x.selectedColor===item.selectedColor && x.selectedSize===item.selectedSize))).reduce((n,x)=>n+x.quantity,0);
+      if(quantity+otherQty>comboVariantStock(item.product,item.selectedColor,item.selectedSize)) return;
+    }
     copy[itemIndex].quantity = quantity;
     updateCart(copy);
   };
@@ -1313,7 +1317,7 @@ function AppContent() {
       )}
 
       {/* Official floating WhatsApp feedback mechanism */}
-      <WhatsAppButton currentProduct={activeProduct} />
+      <OfferSignup /><WhatsAppButton currentProduct={activeProduct} />
 
     </div>
   );

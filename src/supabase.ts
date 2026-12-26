@@ -569,7 +569,7 @@ export async function getGuestOrderFromCloud(orderId: string, contactInfo: strin
   try {
     if (!orderId || !contactInfo) return null;
 
-    const { data, error } = await supabase.rpc("get_guest_order_by_id", {
+    const { data, error } = await supabase.rpc("get_guest_order_by_id_v2", {
       p_order_id: orderId.trim(),
       p_contact: contactInfo.trim()
     });
@@ -627,7 +627,10 @@ export async function getGuestOrderFromCloud(orderId: string, contactInfo: strin
       couponCode: row.out_coupon_code ?? row.coupon_code ?? null,
       totalAmount: finalTotal,
       status: row.out_status || "Placed",
-      paymentMethod: "COD",
+      paymentMethod: row.out_payment_method || "COD",
+      paymentStatus: row.out_payment_status || undefined,
+      courierPartner: row.out_courier_partner || undefined,
+      trackingNumber: row.out_tracking_number || undefined,
       trackingHistory: row.out_tracking_history || [],
       createdAt: row.out_created_at,
       date: createdDate
@@ -1523,3 +1526,14 @@ export async function deleteReturnFromCloud(returnId: string): Promise<void> {
 }
 
 
+
+// Explicit insert: no duplicate upsert, no false confirmation on failure.
+export async function insertOrderToCloud(order: Order): Promise<void> {
+  const {error} = await supabase.from("orders").insert({
+    id:order.id,customer:order.customer,items:order.items,total_amount:order.totalAmount,
+    subtotal:order.subtotal,discount:order.discount,shipping_fee:order.shippingFee,tax:order.tax,
+    coupon_code:order.couponCode,status:order.status,payment_method:order.paymentMethod,
+    tracking_history:order.trackingHistory,created_at:order.createdAt
+  });
+  if(error) throw error;
+}

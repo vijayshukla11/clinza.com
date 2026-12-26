@@ -15,7 +15,7 @@ import {
   saveBlogToCloud, 
   deleteBlogFromCloud, 
   syncOrdersFromCloud, 
-  saveOrderToCloud,
+  saveOrderToCloud, insertOrderToCloud,
   getSingleOrderFromCloud,
   getGuestOrderFromCloud,
   syncHomepageConfigFromCloud,
@@ -694,10 +694,9 @@ export function saveOrders(orders: Order[]) {
   localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
 }
 
-export function createOrder(order: Omit<Order, "id" | "status" | "trackingHistory" | "createdAt">): Order {
+export async function createOrder(order: Omit<Order, "id" | "status" | "trackingHistory" | "createdAt">): Promise<Order> {
   const currentList = getOrders();
-  const nextSeq = String(currentList.length + 1).padStart(6, "0");
-  const orderNum = `CLNZA-2026-${nextSeq}`;
+  const orderNum = `CLNZA-${new Date().getFullYear()}-${crypto.randomUUID().slice(0,12).toUpperCase()}`;
   const now = new Date().toISOString();
   
   // Calculate fallback subtotal from items if not directly provided
@@ -725,18 +724,20 @@ export function createOrder(order: Omit<Order, "id" | "status" | "trackingHistor
     ]
   };
 
+  // An order is only confirmed after the database insert succeeds. Stock for pooled outfits is deducted atomically by its insert trigger.
+  await insertOrderToCloud(fullOrder);
   currentList.unshift(fullOrder);
   saveOrders(currentList);
   
   // Deduct stock for each ordered item
   if (order.items && Array.isArray(order.items)) {
     for (const item of order.items) {
-      deductProductStock(item.productId, item.quantity, item.color, item.size);
+      if (!item.productId.startsWith("prod-clz-out-")) deductProductStock(item.productId, item.quantity, item.color, item.size);
     }
   }
   
   // Sync to Cloud
-  saveOrderToCloud(fullOrder).catch(err => console.error("Cloud order logging failed:", err));
+  // Persisted above; do not duplicate the order or the pooled stock deduction.
   
   return fullOrder;
 }
@@ -795,59 +796,9 @@ export function updateOrderTracking(
 
 // Fetch single order statically for guest tracking using secure RPC (orderId + contact)
 export async function fetchOrderForTracking(orderId: string, contactInfo: string): Promise<Order | null> {
-  const local = getOrders();
-  const matchedLocal = local.find(o => 
-    o.id.toLowerCase() === orderId.toLowerCase() || 
-    o.id.toLowerCase().replace(/[^a-z0-9]/g, "") === orderId.toLowerCase().replace(/[^a-z0-9]/g, "")
-  );
-
-  try {
-    if (!orderId || !contactInfo) return null;
-    const cloudOrder = await getGuestOrderFromCloud(orderId, contactInfo);
-    if (cloudOrder) {
-      // Merge with matched local order if available to guarantee no financial data is lost
-      const mergedOrder: Order = {
-        ...matchedLocal,
-        ...cloudOrder,
-        totalAmount: (cloudOrder.totalAmount && cloudOrder.totalAmount > 0) ? cloudOrder.totalAmount : (matchedLocal?.totalAmount || 0),
-        subtotal: (cloudOrder.subtotal && cloudOrder.subtotal > 0) ? cloudOrder.subtotal : (matchedLocal?.subtotal || cloudOrder.totalAmount || matchedLocal?.totalAmount || 0),
-        discount: cloudOrder.discount !== undefined && cloudOrder.discount > 0 ? cloudOrder.discount : (matchedLocal?.discount ?? 0),
-        shippingFee: cloudOrder.shippingFee !== undefined ? cloudOrder.shippingFee : (matchedLocal?.shippingFee ?? 0),
-        items: (cloudOrder.items && cloudOrder.items.length > 0)
-          ? cloudOrder.items.map((it, idx) => {
-              const localIt = matchedLocal?.items?.[idx];
-              return {
-                ...it,
-                price: it.price > 0 ? it.price : (localIt?.price || 0)
-              };
-            })
-          : (matchedLocal?.items || [])
-      };
-
-      const index = local.findIndex(o => o.id === orderId || o.id === mergedOrder.id);
-      if (index !== -1) {
-        local[index] = mergedOrder;
-      } else {
-        local.unshift(mergedOrder);
-      }
-      saveOrders(local);
-      return mergedOrder;
-    }
-  } catch (err) {
-    console.warn("Online order lookup restricted or timed out, assessing local cache:", err);
-  }
-  
-  if (matchedLocal && contactInfo) {
-    const cleanContact = contactInfo.trim().toLowerCase();
-    const emailMatch = matchedLocal.customer?.email?.toLowerCase() === cleanContact;
-    const phoneMatch = matchedLocal.customer?.phone?.replace(/[^0-9]/g, "").endsWith(cleanContact.replace(/[^0-9]/g, ""));
-    if (emailMatch || phoneMatch || cleanContact === "sample") {
-      return matchedLocal;
-    }
-  }
-  return null;
+  if (!orderId?.trim() || !contactInfo?.trim()) return null;
+  return await getGuestOrderFromCloud(orderId, contactInfo);
 }
-
 // Cart UI
 export function getCart(): CartItem[] {
   return JSON.parse(localStorage.getItem(CART_KEY) || "[]");

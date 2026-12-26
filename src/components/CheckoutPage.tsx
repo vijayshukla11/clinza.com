@@ -124,7 +124,7 @@ export default function CheckoutPage({
     }
 
     // Simulate luxury packing delays
-    setTimeout(() => {
+    setTimeout(async () => {
       try {
         const orderItems = cart.map(item => ({
           productId: item.product.id,
@@ -157,11 +157,11 @@ export default function CheckoutPage({
           paymentMethod: "COD" as const
         };
 
-        const finalizedOrder = createOrder(orderDraftInfo);
+        const finalizedOrder = await createOrder(orderDraftInfo);
         onOrderSuccess(finalizedOrder);
       } catch (err) {
         console.error(err);
-        setFormErrors({ submit: "Failed to store order in database context." });
+        setFormErrors({ submit: "Unable to confirm your order. Stock may have changed; please review your bag and try again." });
       } finally {
         setIsPlacingOrder(false);
       }

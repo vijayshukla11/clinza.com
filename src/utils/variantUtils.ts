@@ -155,6 +155,7 @@ function hashCode(str: string): number {
  * Calculates total inventory stock across all variants of a product
  */
 export function calculateProductTotalStock(product: Product): number {
+  if (isPooledCombo(product)) return Math.max(0, Number(product.stockQuantity) || 0);
   if (product.variants && product.variants.length > 0) {
     return product.variants.reduce((sum, v) => sum + (v.stockQuantity || 0), 0);
   }
@@ -212,9 +213,11 @@ export const formatProductSize = (size: string) => {
   return pair ? `Shirt ${pair.shirt} / Waist ${pair.waist} in` : size;
 };
 
+export const isPooledCombo = (product: Product) => String(product.collection) === "shirt-pant-combos";
+
 export const comboVariantStock = (product: Product, color: string, size: string) => {
   if (!parseComboSize(size) || !(product.sizes || []).includes(size) || product.stockStatus === "Out of Stock") return 0;
   const variant = findMatchingVariant(product, color, size);
   return variant && variant.status !== "Out of Stock" && variant.status !== "Inactive"
-    ? Math.max(0, Number(variant.stockQuantity) || 0) : 0;
+    ? Math.max(0, Number(isPooledCombo(product) ? product.stockQuantity : variant.stockQuantity) || 0) : 0;
 };

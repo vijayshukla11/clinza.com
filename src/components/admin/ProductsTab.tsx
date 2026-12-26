@@ -202,7 +202,7 @@ export default function ProductsTab({ productList, onSaveProduct, onDeleteProduc
         shippingCharge: (prod as any).shippingCharge || 0,
         codCharge: (prod as any).codCharge || 0,
 
-        stockQuantity: (prod as any).stockQuantity || 120,
+        stockQuantity: (prod as any).stockQuantity ?? 120,
         stockStatus: prod.stockStatus || "In Stock",
         lowStockLimit: (prod as any).lowStockLimit || 15,
         outOfStockLimit: (prod as any).outOfStockLimit || 0,
@@ -301,6 +301,7 @@ export default function ProductsTab({ productList, onSaveProduct, onDeleteProduc
   };
 
   const handleDistributeStock = () => {
+    if (editingProduct?.collection === "shirt-pant-combos") { alert("This outfit uses one shared stock quantity across all size pairs. Update the total stock below instead."); return; }
     const colorsArr = form.colorsStr.split(",").map(c => {
       const parts = c.trim().split(":");
       return { name: parts[0] || "Default", hex: parts[1] || "#888888" };
@@ -416,6 +417,7 @@ export default function ProductsTab({ productList, onSaveProduct, onDeleteProduc
       );
     }
 
+    if (form.collection === "shirt-pant-combos" && updatedVariants) { updatedVariants = updatedVariants.map(v => ({...v, stockQuantity: 0, status: form.stockQuantity > 0 ? "In Stock" : "Out of Stock"})); }
     const completeProduct: Product = {
       id: form.id,
       name: form.name.trim(),
@@ -560,7 +562,7 @@ export default function ProductsTab({ productList, onSaveProduct, onDeleteProduc
               <tbody className="divide-y divide-zinc-200">
                 {filteredList.map((p) => {
                   const barcodeValue = (p as any).barcode || "N/A";
-                  const stock = (p as any).stockQuantity || 120;
+                  const stock = (p as any).stockQuantity ?? 120;
                   return (
                     <tr key={p.id} className="hover:bg-zinc-50/20">
                       <td className="py-4 px-5">
