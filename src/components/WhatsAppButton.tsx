@@ -57,7 +57,7 @@ Please assist me.`;
   };
 
   return (
-    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end select-none pointer-events-auto">
+    <div id="clinza-floating-whatsapp" className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-6 sm:right-6 z-[90] flex flex-col items-end select-none pointer-events-auto">
       {/* Tiny descriptive bubble above on hover */}
       <div className="group relative flex items-center justify-end">
         

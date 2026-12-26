@@ -43,6 +43,7 @@ import LookbookSection from "./components/LookbookSection";
 import SummerEssentialsSection from "./components/SummerEssentialsSection";
 import ProductCard from "./components/ProductCard";
 import ProductDetail from "./components/ProductDetail";
+import ComboProductDetail from "./components/ComboProductDetail";
 import { isDualSizeProduct, comboVariantStock, findMatchingVariant, isPooledCombo } from "./utils/variantUtils";
 import CartPage from "./components/CartPage";
 import OfferSignup from "./components/OfferSignup";
@@ -1659,6 +1660,7 @@ function ProductDetailPage({
   }
 
   console.log("Returning Product Page");
+  if (matched.collection === "shirt-pant-combos") return <ComboProductDetail key={matched.id} product={matched} products={allProducts} onAddToCart={addToCart} onAddToWishlist={toggleWishlist} wishlistIds={wishlist} setRoute={handleOldRouteTrigger} />;
   return (
     <ProductDetail
       product={matched}

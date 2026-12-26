@@ -55,7 +55,7 @@ export default function OfferSignup() {
   }
   if(!eligible)return null;
   return <>
-    <button type="button" onClick={show} className="fixed z-40 left-3 sm:left-5 bottom-5 rounded-full bg-[#6d2639] text-white shadow-xl px-4 py-3 flex gap-2 items-center text-xs font-bold"><Gift size={16}/>{done?"Your 10% offer":"Get 10% off"}</button>
+    <button id="clinza-offer-launcher" type="button" onClick={show} className="fixed z-40 left-3 sm:left-5 bottom-5 rounded-full bg-[#6d2639] text-white shadow-xl px-4 py-3 flex gap-2 items-center text-xs font-bold"><Gift size={16}/>{done?"Your 10% offer":"Get 10% off"}</button>
     {open&&<div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4" onClick={e=>{if(e.target===e.currentTarget)close();}}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="offer-signup-title" className="relative max-w-md w-full overflow-y-auto max-h-[90dvh] rounded-3xl bg-[#fbf7ef] shadow-2xl">
         <button type="button" aria-label="Close offer" onClick={close} className="absolute right-4 top-4 rounded-full p-2 text-white bg-white/15 hover:bg-white/25"><X size={20}/></button>
