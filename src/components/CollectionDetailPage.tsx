@@ -196,7 +196,19 @@ export default function CollectionDetailPage({
       </div>
 
       {/* LARGE EDITORIAL BANNER - CLEAN POSTER IMAGE WITH ACCESSIBLE SEO TEXT */}
-      <section id="collection-banner-header" className="relative w-full overflow-hidden bg-stone-100 border-b border-stone-200">
+      {slug === "shirt-pant-combos" ? (
+        <section id="collection-banner-header" className="bg-[#F4F1EB] border-b border-stone-200 px-5 sm:px-10 py-9 sm:py-14">
+          <div className="max-w-[1440px] mx-auto">
+            <p className="text-[10px] tracking-[0.2em] uppercase font-semibold text-zinc-500">CLINZA / outfit collection</p>
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-900 mt-2">Shirt &amp; Pant Combos</h1>
+            <p className="text-sm sm:text-base text-zinc-600 mt-3 max-w-xl">Browse the complete colour catalogue. Pick your shirt size and pant waist separately. Confirm availability before ordering.</p>
+            <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="px-3 py-2 rounded-full bg-white border border-stone-200">Shirt: M to XXL</span>
+              <span className="px-3 py-2 rounded-full bg-white border border-stone-200">Pant: 30 to 38 inches</span>
+            </div>
+          </div>
+        </section>
+      ) : <section id="collection-banner-header" className="relative w-full overflow-hidden bg-stone-100 border-b border-stone-200">
         <img
           src={bannerImg}
           alt={collection?.name || slug}
@@ -215,7 +227,7 @@ export default function CollectionDetailPage({
               `Explore our curated selection of ${collection?.name || slug} coordinates, crafted for physical longevity and effortless stance.`}
           </p>
         </div>
-      </section>
+      </section>}
 
       {/* CONTROLS BAR: FILTER & SORT */}
       <section id="collection-controls-bar" className="bg-white border-b border-[#ECECEC] sticky top-[70px] lg:top-[76px] z-30 shadow-2xs">

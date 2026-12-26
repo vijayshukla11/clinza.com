@@ -168,7 +168,7 @@ export default function ProductDetail({
     }
   ], []);
 
-  const [reviewsList, setReviewsList] = useState<Review[]>(Array.isArray(product.reviews) && product.reviews.length > 0 ? product.reviews : defaultReviewsList);
+  const [reviewsList, setReviewsList] = useState<Review[]>(Array.isArray(product.reviews) && product.reviews.length > 0 ? product.reviews : isDualSize ? [] : defaultReviewsList);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [newReviewForm, setNewReviewForm] = useState({
     rating: 5,
@@ -1031,12 +1031,12 @@ export default function ProductDetail({
                 {openAccordion === "care" && (
                   <div className="px-4 pb-4 pt-1 text-zinc-600 leading-relaxed space-y-2">
                     <p>{product.fabricCare || "Woven using long-staple organic flax strands. Follow these instructions for optimal fabric longevity:"}</p>
-                    <ul className="list-disc pl-4 space-y-1 text-[11px]">
+                    {!isDualSize && <ul className="list-disc pl-4 space-y-1 text-[11px]">
                       <li>Machine wash cold below 30°C on a delicate cycle.</li>
                       <li>Use mild organic detergent. Do not bleach or soak.</li>
                       <li>Hang dry in shade to maintain natural fiber integrity.</li>
                       <li>Warm steam iron while slightly damp for effortless crispness.</li>
-                    </ul>
+                    </ul>}
                   </div>
                 )}
               </div>
@@ -1052,9 +1052,9 @@ export default function ProductDetail({
                 </button>
                 {openAccordion === "shipping" && (
                   <div className="px-4 pb-4 pt-1 text-zinc-600 leading-relaxed space-y-2 text-[11px]">
-                    <p><strong>Fast Dispatch:</strong> Orders are packed and dispatched within 24 hours from our warehouse.</p>
-                    <p><strong>Shipping Times:</strong> Metro cities deliver in 2-3 days; rest of India in 4-5 business days.</p>
-                    <p><strong>Hassle-Free Returns:</strong> We offer a 10-day complimentary doorstep reverse pickup and exchange guarantee.</p>
+                    <p>{isDualSize ? "Contact CLINZA to confirm delivery, payment and return availability for your selected combination." : <><strong>Fast Dispatch:</strong> Orders are packed and dispatched within 24 hours from our warehouse.</>}</p>
+                    {!isDualSize && <p><strong>Shipping Times:</strong> Metro cities deliver in 2-3 days; rest of India in 4-5 business days.</p>}
+                    {!isDualSize && <p><strong>Hassle-Free Returns:</strong> We offer a 10-day complimentary doorstep reverse pickup and exchange guarantee.</p>}
                   </div>
                 )}
               </div>
@@ -1076,7 +1076,7 @@ export default function ProductDetail({
                     </div>
                     <div>
                       <strong className="block text-black">Q: How do I know my correct size?</strong>
-                      <span>Our garments follow standard European tailoring specs. Refer to our Size Guide or contact our WhatsApp support team for custom guidance.</span>
+                      <span>{isDualSize ? "Choose your usual shirt size and waist in inches. Ask CLINZA to confirm exact measurements." : "Our garments follow standard European tailoring specs. Refer to our Size Guide or contact our WhatsApp support team for custom guidance."}</span>
                     </div>
                     <div>
                       <strong className="block text-black">Q: How do I initiate a return or exchange?</strong>
@@ -1181,7 +1181,7 @@ export default function ProductDetail({
         )}
 
         {/* CUSTOMER REVIEWS & RATING MATRIX */}
-        <ProductReviewSection product={product} />
+        {(!isDualSize || Boolean(product.reviews?.length)) && <ProductReviewSection product={product} />}
 
         {/* RECENTLY VIEWED PRODUCTS */}
         {recentlyViewedProducts.length > 0 && (

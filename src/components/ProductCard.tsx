@@ -187,7 +187,7 @@ Please confirm availability. Link: ${itemUrl}`;
         {/* STOCK STATE RIBBON */}
         {product.stockStatus === "Out of Stock" ? (
           <div className="absolute bottom-0 left-0 w-full bg-red-600 text-white text-[9px] font-bold text-center py-1.5 uppercase text-nowrap select-none tracking-widest">
-            Out of Stock
+            {dualSize ? "Availability on request" : "Out of Stock"}
           </div>
         ) : product.stockStatus === "Low Stock" ? (
           <div className="absolute bottom-0 left-0 w-full bg-orange-600 text-white text-[9px] font-bold text-center py-1.2 uppercase text-nowrap select-none flex items-center justify-center gap-1 tracking-widest border-t border-orange-550">
@@ -204,11 +204,11 @@ Please confirm availability. Link: ${itemUrl}`;
             <span className="text-[9px] sm:text-[10px] font-black font-mono tracking-widest text-[#F27D26] uppercase truncate max-w-[60%]">
               {product.category}
             </span>
-            <div className="flex items-center gap-1 bg-yellow-500/5 px-1.5 py-0.5 border border-yellow-500/10 rounded-xs">
+            {(!dualSize || (product.reviewsCount ?? product.reviews?.length ?? 0) > 0) && <div className="flex items-center gap-1 bg-yellow-500/5 px-1.5 py-0.5 border border-yellow-500/10 rounded-xs">
               <Star className="h-3 w-3 fill-yellow-500 text-yellow-500 shrink-0" />
               <span className="text-[9px] font-bold text-yellow-750 font-mono leading-none">{product.rating}</span>
               <span className="text-[8px] text-gray-400 font-mono">({product.reviewsCount ?? product.reviews?.length ?? 0})</span>
-            </div>
+            </div>}
           </div>
 
           {/* PRODUCT NAME HEADLINE */}
