@@ -218,10 +218,10 @@ export default function Navbar({
         }`}
         onMouseLeave={() => setMegaMenuOpen(null)}
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 flex items-center justify-between w-full h-full relative">
+        <div className="max-w-[1440px] mx-auto px-2 sm:px-5 xl:px-8 flex items-center justify-between w-full h-full relative">
           
           {/* LEFT: CLINZA LOGO */}
-          <div className="flex items-center shrink-0 lg:mr-12">
+          <div className="flex items-center shrink-0 xl:mr-4">
             <button
               id="nav-logo-btn"
               onClick={() => {
@@ -249,7 +249,7 @@ export default function Navbar({
 
           {/* CENTER: LUXURY NAVIGATION (Home | Shop ▼ | Collections | New Arrivals | Best Sellers | About | Contact) */}
           <nav
-            className="hidden lg:flex items-center gap-3.5 xl:gap-[24px] 2xl:gap-[32px] h-full"
+            className="hidden xl:flex items-center gap-2 xl:gap-3 2xl:gap-5 h-full"
             ref={megaMenuRef}
           >
             {/* 1. HOME */}
@@ -260,7 +260,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("home");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "home" || currentRoute === "" || currentRoute === "/"
                     ? "text-black font-semibold"
                     : "text-[#111111] hover:text-black"
@@ -287,7 +287,7 @@ export default function Navbar({
                 onClick={() => {
                   setMegaMenuOpen(megaMenuOpen === "shop" ? null : "shop");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center gap-1 focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center gap-1 focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "shop" || megaMenuOpen === "shop"
                     ? "text-black font-semibold"
                     : "text-[#111111] hover:text-black"
@@ -317,7 +317,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("collections");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "collections" ||
                   currentRoute === "/collections" ||
                   currentRoute.startsWith("collections/") ||
@@ -352,7 +352,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("new-arrivals");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "new-arrivals" || currentRoute === "/new-arrivals"
                     ? "text-black font-semibold"
                     : "text-[#111111] hover:text-black"
@@ -377,7 +377,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("trending");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center gap-1 focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center gap-1 focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "trending" || currentRoute === "/trending"
                     ? "text-[#F27D26] font-bold"
                     : "text-[#111111] hover:text-[#F27D26]"
@@ -403,7 +403,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("about");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "about" || currentRoute === "/about"
                     ? "text-black font-semibold"
                     : "text-[#111111] hover:text-black"
@@ -428,7 +428,7 @@ export default function Navbar({
                   setMegaMenuOpen(null);
                   setRoute("contact");
                 }}
-                className={`font-sans text-[13px] xl:text-[15px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
+                className={`font-sans text-[12px] xl:text-[13px] 2xl:text-[14px] font-medium uppercase tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 h-full flex items-center focus:outline-none cursor-pointer whitespace-nowrap relative ${
                   currentRoute === "contact" || currentRoute === "/contact"
                     ? "text-black font-semibold"
                     : "text-[#111111] hover:text-black"
@@ -447,23 +447,26 @@ export default function Navbar({
           </nav>
 
           {/* RIGHT: COMBO SHOP CTA | SEARCH | ACCOUNT | WISHLIST | CART */}
-          <div className="flex items-center gap-3 xl:gap-[20px]">
+          <div className="flex items-center gap-1.5 sm:gap-3 xl:gap-3">
             
             {/* ★ COMBO SHOP SPECIAL CTA BUTTON (PREMIUM MAROON WITH WHITE ANIMATED BORDER/CORNER) */}
             <button
               id="nav-combo-shop-cta"
+              aria-label="Shop Outfit Combos"
+              title="Shop Outfit Combos"
               onClick={() => {
                 setMegaMenuOpen(null);
-                setRoute("collections/combos");
+                setRoute("collections/shirt-pant-combos");
               }}
-              className="hidden md:inline-flex items-center justify-center gap-2 btn-premium-maroon text-[12px] xl:text-[13.5px] font-bold uppercase tracking-[0.06em] h-[40px] xl:h-[44px] px-3.5 xl:px-5 rounded-full shadow-md cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 btn-premium-maroon text-[11px] xl:text-[12px] font-bold uppercase tracking-[0.045em] h-8 md:h-10 px-2 md:px-3 xl:px-4 rounded-full shadow-md cursor-pointer shrink-0"
             >
               <Gift className="h-3.5 w-3.5 xl:h-4 xl:w-4 text-white stroke-[2.2]" />
-              <span>COMBO SHOP</span>
+              <span className="hidden sm:inline">OUTFIT COMBOS</span>
             </button>
 
             {/* ICONS GROUP: SEARCH, ACCOUNT, WISHLIST, CART (Gap: 20px) */}
-            <div className="flex items-center gap-[20px]">
+            <div className="flex items-center gap-0.5 sm:gap-2 xl:gap-2 2xl:gap-3">
+              <button id="nav-track-order" type="button" aria-label="Track Order" title="Track Order" onClick={() => { setMegaMenuOpen(null); setRoute("track-order"); }} className="flex items-center gap-1 px-1 py-2 text-[#5B1824] hover:text-black font-semibold text-xs whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 cursor-pointer"><Package className="h-[21px] w-[21px] stroke-[1.7]" /><span className="hidden sm:inline">Track Order</span></button>
               {/* SEARCH ICON */}
               <button
                 id="nav-search-button"
@@ -621,7 +624,7 @@ export default function Navbar({
             <button
               id="nav-side-drawer-toggle"
               onClick={() => setSideDrawerOpen(true)}
-              className="p-1 text-black hover:opacity-75 transition-all duration-200 focus:outline-none cursor-pointer lg:hidden"
+              className="p-1 text-black hover:opacity-75 transition-all duration-200 focus:outline-none cursor-pointer xl:hidden"
               aria-label="Open Side Drawer Menu"
             >
               <Menu className="h-6 w-6 stroke-[1.6]" />
@@ -652,7 +655,8 @@ export default function Navbar({
                     { name: "Linen Shirts", route: "collections/linen-shirts" },
                     { name: "Jeans", route: "collections/jeans" },
                     { name: "Pants", route: "collections/pants" },
-                    { name: "Combo Sets", route: "collections/combos" }
+                    { name: "Outfit Combos", route: "collections/shirt-pant-combos" },
+                    { name: "Classic Combo Sets", route: "collections/combos" }
                   ].map((col) => (
                     <li key={col.name}>
                       <button
@@ -1289,7 +1293,8 @@ export default function Navbar({
                       { name: "New Arrivals", route: "new-arrivals" },
                       { name: "Best Sellers", route: "collections/best-sellers" },
                       { name: "About Us", route: "about" },
-                      { name: "Contact Us", route: "contact" }
+                      { name: "Contact Us", route: "contact" },
+                      { name: "Track Order", route: "track-order" }
                     ].map((nav) => {
                       const isColActive =
                         nav.route === "collections" &&
@@ -1328,7 +1333,7 @@ export default function Navbar({
                       <button
                         onClick={() => {
                           setSideDrawerOpen(false);
-                          setRoute("collections/combos");
+                          setRoute("collections/shirt-pant-combos");
                         }}
                         className="w-full py-3 px-4 bg-black text-white text-xs font-bold uppercase tracking-[0.16em] rounded-[8px] hover:bg-zinc-800 transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                       >
@@ -1350,7 +1355,8 @@ export default function Navbar({
                       { name: "Linen Shirts", route: "collections/linen-shirts" },
                       { name: "Selvedge Jeans", route: "collections/jeans" },
                       { name: "Sartorial Pants", route: "collections/pants" },
-                      { name: "Combo Sets", route: "collections/combos" },
+                      { name: "Outfit Combos", route: "collections/shirt-pant-combos" },
+                    { name: "Classic Combo Sets", route: "collections/combos" },
                       { name: "Heavyweight Tees", route: "collections/all" }
                     ].map((c) => (
                       <button
